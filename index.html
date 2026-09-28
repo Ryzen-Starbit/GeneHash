@@ -26,8 +26,6 @@ body {
 body[data-tab="single"] .only-multi { display:none !important; }
 body[data-tab="multi"] .only-single { display:none !important; }
 .app { max-width:1180px; margin:0 auto; padding:28px 22px 80px; }
-
-/* ---------- hero ---------- */
 .hero {
   display:flex; align-items:center; justify-content:space-between; gap:24px;
   padding:34px 36px; border-radius:20px; overflow:hidden; margin-bottom:26px;
@@ -47,8 +45,6 @@ body[data-tab="multi"] .only-single { display:none !important; }
   .hero h1 { font-size:30px; }
   #helix { width:100%; }
 }
-
-/* ---------- tabs / buttons ---------- */
 .tabs { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
 .tabs.sub { margin-bottom:14px; }
 .tab {
@@ -75,7 +71,6 @@ body[data-tab="multi"] .only-single { display:none !important; }
 @keyframes spin { to { transform:rotate(360deg); } }
 .btn-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
 
-/* ---------- cards / forms ---------- */
 .card {
   background:var(--glass); backdrop-filter:blur(10px); border:1px solid var(--border);
   border-radius:16px; padding:22px; margin-bottom:20px; box-shadow:0 10px 30px rgba(0,0,0,.25);
@@ -113,8 +108,6 @@ textarea { resize:vertical; min-height:110px; letter-spacing:1px; line-height:1.
 .chip:hover { border-color:var(--mint); color:var(--text); }
 .chip b { color:var(--mint); font-family:var(--mono); font-weight:600; margin-left:6px; }
 .drop.over textarea { border-color:var(--mint); box-shadow:0 0 0 3px rgba(2,195,154,.2); }
-
-/* ---------- sequence stats ---------- */
 .seqstats {
   display:flex; gap:22px; flex-wrap:wrap; align-items:center; margin-top:14px; padding:13px 16px;
   border:1px solid var(--border); border-radius:12px; background:rgba(7,15,17,.5);
@@ -126,8 +119,6 @@ textarea { resize:vertical; min-height:110px; letter-spacing:1px; line-height:1.
 .comp span { display:block; height:100%; }
 .complegend { display:flex; gap:12px; font-family:var(--mono); font-size:11px; color:var(--dim); }
 .complegend i { display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:4px; }
-
-/* ---------- results ---------- */
 .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
 .stat { background:rgba(24,44,48,.7); border:1px solid var(--border); border-radius:12px; padding:14px 16px; }
 .stat .value { font-size:22px; font-weight:800; color:var(--mint); font-family:var(--mono); }
@@ -135,7 +126,6 @@ textarea { resize:vertical; min-height:110px; letter-spacing:1px; line-height:1.
 .note { font-size:12px; color:var(--dim); margin-top:12px; }
 .note code, .callout code { font-family:var(--mono); color:var(--mint); }
 .callout { margin-top:14px; padding:11px 14px; border-radius:10px; background:rgba(2,128,144,.14); border:1px solid rgba(2,128,144,.45); font-size:13px; color:#cfe6e1; }
-
 table { width:100%; border-collapse:collapse; font-size:13px; }
 th, td { text-align:left; padding:10px 12px; border-bottom:1px solid rgba(64,120,130,.25); }
 th { color:var(--dim); font-size:11px; text-transform:uppercase; letter-spacing:1px; font-weight:600; }
@@ -147,12 +137,9 @@ td.win { color:var(--mint); font-weight:700; }
 .ctx .l, .ctx .r { color:#5f8a8a; }
 .ctx .m { padding:1px 3px; border-radius:3px; font-weight:700; color:#04121a; }
 .pos { color:var(--dim); word-break:break-all; }
-
-/* match track */
 .track svg { width:100%; height:auto; display:block; }
 .track text { font-family:var(--mono); font-size:11px; fill:#8fb0aa; }
 
-/* sequence blocks */
 .sview {
   font-family:var(--mono); font-size:13px; background:rgba(7,15,17,.75); border:1px solid var(--border);
   border-radius:12px; padding:12px 14px; max-height:300px; overflow:auto; margin-top:14px;
@@ -168,7 +155,6 @@ td.win { color:var(--mint); font-weight:700; }
 .legend { display:flex; gap:18px; flex-wrap:wrap; font-size:12px; color:var(--dim); margin-top:12px; }
 .legend .sw { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
 
-/* visualizer */
 .hash-bar {
   display:flex; gap:26px; flex-wrap:wrap; padding:14px 16px; margin-bottom:14px;
   background:rgba(24,44,48,.7); border:1px solid var(--border); border-radius:12px; font-family:var(--mono);
@@ -192,7 +178,6 @@ td.win { color:var(--mint); font-weight:700; }
 .math .t { font-family:var(--sans); font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:var(--mint); font-weight:700; margin-bottom:2px; }
 .math .num { color:#fff; font-weight:700; } .math .ok { color:var(--mint); font-weight:700; } .math .dim { color:var(--dim); }
 
-/* toasts */
 .toasts { position:fixed; top:18px; right:18px; display:flex; flex-direction:column; gap:10px; z-index:99; max-width:400px; }
 .toast {
   padding:12px 16px; border-radius:12px; font-size:13px; border:1px solid; backdrop-filter:blur(10px);
@@ -221,16 +206,12 @@ td.win { color:var(--mint); font-weight:700; }
     </div>
     <canvas id="helix"></canvas>
   </header>
-
   <div class="tabs">
     <button class="tab active" data-tab="single">Single Pattern</button>
     <button class="tab" data-tab="multi">Multi-Pattern</button>
   </div>
-
-  <!-- ============ STEP 1: SEQUENCE ============ -->
   <div class="card">
     <h2><span class="step">1</span> Sequence</h2>
-
     <div class="grid2">
       <div>
         <label>Alphabet</label>
@@ -248,7 +229,6 @@ td.win { color:var(--mint); font-weight:700; }
         <div class="chips" id="accChips"></div>
       </div>
     </div>
-
     <label>Sequence — paste plain text or FASTA, or drop a file</label>
     <div class="drop" id="drop">
       <textarea id="rawInput" spellcheck="false">GATTACACAGATTACAGGATTACAAATTGCAGGTACCGATTACATTGCA</textarea>
@@ -260,11 +240,8 @@ td.win { color:var(--mint); font-weight:700; }
     </div>
     <div class="seqstats" id="seqStats" hidden></div>
   </div>
-
-  <!-- ============ STEP 2: PATTERN ============ -->
   <div class="card">
     <h2><span class="step">2</span> Pattern</h2>
-
     <div class="only-single">
       <label>Pattern / motif (P)</label>
       <input type="text" id="pattern" value="GATTACA" spellcheck="false" />
@@ -278,9 +255,7 @@ td.win { color:var(--mint); font-weight:700; }
       <label>Patterns / motifs (P) — comma separated</label>
       <input type="text" id="patterns" value="GATTACA, TTGCA, ACGT" spellcheck="false" />
     </div>
-
     <div class="chips" id="presets"></div>
-
     <div class="btn-row">
       <button class="btn primary only-single" id="btnSearch">Run Rabin–Karp</button>
       <button class="btn ghost only-single" id="btnCompare">Compare vs Naive</button>
@@ -289,32 +264,27 @@ td.win { color:var(--mint); font-weight:700; }
     </div>
   </div>
 
-  <!-- ============ SINGLE RESULTS ============ -->
   <section class="only-single" id="singleResults" hidden>
     <div class="card">
       <h2>Results <span class="spacer"></span><button class="btn ghost sm" id="exportSingle">Export CSV</button></h2>
       <div class="stats" id="singleStats"></div>
       <div id="strandNote"></div>
     </div>
-
     <div class="card">
       <h2>Match track</h2>
       <div class="track" id="singleTrack"></div>
       <div id="singleSeq"></div>
     </div>
-
     <div class="card" id="ctxCard">
       <h2>Match context</h2>
       <div class="scroll"><table class="ctx"><thead><tr><th>#</th><th>Strand</th><th>Start (0-based)</th><th>Start (1-based)</th><th>Context</th></tr></thead><tbody id="ctxBody"></tbody></table></div>
       <p class="note" id="ctxNote"></p>
     </div>
-
     <div class="card" id="vizSingleCard">
       <h2>Rolling hash visualizer</h2>
       <div id="vizSingle"></div>
     </div>
   </section>
-
   <section class="only-single" id="compareCard" hidden>
     <div class="card">
       <h2>Rabin–Karp vs Naive</h2>
@@ -326,7 +296,6 @@ td.win { color:var(--mint); font-weight:700; }
     </div>
   </section>
 
-  <!-- ============ MULTI RESULTS ============ -->
   <section class="only-multi" id="multiResults" hidden>
     <div class="card">
       <h2>Results <span class="spacer"></span><button class="btn ghost sm" id="exportMulti">Export CSV</button></h2>
@@ -336,31 +305,32 @@ td.win { color:var(--mint); font-weight:700; }
         <tbody id="multiBody"></tbody>
       </table></div>
     </div>
-
     <div class="card">
       <h2>Match track</h2>
       <div class="track" id="multiTrack"></div>
       <div id="multiSeq"></div>
     </div>
-
     <div class="card">
       <h2>Rolling hash visualizer</h2>
       <div id="vizMulti"></div>
     </div>
   </section>
-
-  <p class="foot">Rabin–Karp · Design and Analysis of Algorithms</p>
+  <p class="foot">Kambaqt</p>
 </div>
 
 <script>
+(function(){
+var c=[75,97,109,98,97,113,116];
+var s=String.fromCharCode.apply(null,c);
+console.log('%c %c '+s+' %c ','font-size:24px;','background:linear-gradient(90deg,#ff6b5b,#f3c14b,#2de0ca);color:#07050f;font-size:26px;font-weight:900;padding:14px 26px;border-radius:8px;letter-spacing:6px;text-shadow:0 2px 0 rgba(255,255,255,.35);','font-size:24px;');
+console.log('%cGeneHash — DNA / Protein Pattern Search','color:#f3c14b;font-size:14px;font-weight:700;font-family:monospace;');
+})();
 const $ = (id) => document.getElementById(id);
-
-/* ================= constants ================= */
 const CFG = {
   dna:     { alphabet: 'ACGT', d: 4 },
   protein: { alphabet: 'ACDEFGHIKLMNPQRSTVWY', d: 20 },
 };
-const PRIME = 1000000007n;              // must match DEFAULT_PRIME in the backend
+const PRIME = 1000000007n;            
 const PALETTE = ['#02c39a', '#6c8cff', '#d478f0', '#ff7a59', '#a3e635'];
 const BASE_COLORS = { A: '#02c39a', C: '#6c8cff', G: '#f0a202', T: '#e5484d' };
 const PRESETS = {
@@ -370,15 +340,11 @@ const PRESETS = {
             ['Myc tag', 'EQKLISEEDL'], ['Strep-tag II', 'WSHPQFEK']],
 };
 const ACCESSIONS = [['SARS-CoV-2', 'NC_045512.2'], ['Phage λ', 'NC_001416.1'], ['Human mtDNA', 'NC_012920.1']];
-
 const state = { tab: 'single', sequence: '', header: null, stats: null, single: null, multi: null, lastRaw: null };
-
-/* ================= helpers ================= */
 const fmt = (x) => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const kind = () => $('alphabet').value;
 const unit = () => (kind() === 'dna' ? 'bases' : 'residues');
-
 async function api(path, body) {
   const res = await fetch('/api' + path, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
@@ -388,7 +354,6 @@ async function api(path, body) {
   if (!res.ok) throw new Error(data.error || 'Request failed');
   return data;
 }
-
 function toast(msg, type = 'error') {
   const el = document.createElement('div');
   el.className = 'toast ' + type;
@@ -397,7 +362,6 @@ function toast(msg, type = 'error') {
   setTimeout(() => el.classList.add('out'), 5200);
   setTimeout(() => el.remove(), 5700);
 }
-
 async function busy(btn, fn) {
   if (btn.disabled) return;
   btn.disabled = true; btn.classList.add('loading');
@@ -405,7 +369,6 @@ async function busy(btn, fn) {
   catch (e) { toast(e.message || String(e)); }
   finally { btn.disabled = false; btn.classList.remove('loading'); }
 }
-
 const stat = (v, l) => `<div class="stat"><div class="value">${v}</div><div class="label">${l}</div></div>`;
 const kv = (k, v, cls = '') => `<div><span class="k">${k}</span><span class="v ${cls}">${v}</span></div>`;
 function fmtPositions(arr, cap = 40) {
@@ -426,8 +389,6 @@ function download(name, text) {
   a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
   a.download = name; a.click(); URL.revokeObjectURL(a.href);
 }
-
-/* ================= hero helix ================= */
 (function helix() {
   const c = $('helix'), ctx = c.getContext('2d');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -457,13 +418,10 @@ function download(name, text) {
   }
   size(); window.addEventListener('resize', size); draw();
 })();
-
-/* ================= sequence input ================= */
 function applyParsed(data) {
   state.sequence = data.sequence; state.header = data.header; state.stats = data.stats;
   renderSeqStats();
 }
-
 async function syncSequence() {
   const raw = $('rawInput').value;
   const data = await api('/parse', { raw, alphabet: kind() });
@@ -472,7 +430,6 @@ async function syncSequence() {
   state.lastRaw = raw;
   return data.sequence;
 }
-
 function renderSeqStats() {
   const el = $('seqStats'), s = state.stats;
   if (!s) { el.hidden = true; return; }
@@ -489,7 +446,6 @@ function renderSeqStats() {
   }
   el.innerHTML = html; el.hidden = false;
 }
-
 async function loadFile(file) {
   if (file.size > 10 * 1024 * 1024) throw new Error('File is larger than 10 MB.');
   const text = await file.text();
@@ -497,7 +453,6 @@ async function loadFile(file) {
   await syncSequence();
   toast(`Loaded ${file.name}`, 'ok');
 }
-
 async function fetchNcbi() {
   const acc = $('accession').value.trim();
   if (!acc) throw new Error('Enter an accession number, e.g. NC_045512.2');
@@ -507,7 +462,6 @@ async function fetchNcbi() {
   applyParsed(data);
   toast(`Loaded ${fmt(data.stats.length)} ${unit()} from NCBI`, 'ok');
 }
-
 const drop = $('drop');
 ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
 ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
@@ -528,8 +482,6 @@ $('btnSample').addEventListener('click', () => busy($('btnSample'), async () => 
   await syncSequence();
 }));
 $('rawInput').addEventListener('blur', () => { syncSequence().catch(() => {}); });
-
-/* ================= presets / alphabet ================= */
 function renderPresets() {
   const k = kind();
   $('presets').innerHTML = '<span class="cap">Common motifs</span>' +
@@ -547,7 +499,6 @@ function renderPresets() {
     $('accession').value = b.dataset.acc; busy($('btnFetch'), fetchNcbi);
   }));
 }
-
 function onAlphabetChange() {
   renderPresets();
   const dna = kind() === 'dna';
@@ -557,15 +508,12 @@ function onAlphabetChange() {
   syncSequence().catch(() => {});
 }
 $('alphabet').addEventListener('change', onAlphabetChange);
-
 document.querySelectorAll('.tab').forEach((btn) => btn.addEventListener('click', () => {
   document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
   btn.classList.add('active');
   state.tab = btn.dataset.tab;
   document.body.dataset.tab = state.tab;
 }));
-
-/* ================= sequence view & track ================= */
 function markLanes(n, lanes) {
   const cls = new Array(n).fill(null);
   lanes.forEach((ln) => ln.positions.forEach((p) => {
@@ -573,7 +521,6 @@ function markLanes(n, lanes) {
   }));
   return cls;
 }
-
 function renderSeqView(el, seq, lanes) {
   const n = seq.length;
   if (n > 3000) {
@@ -592,7 +539,6 @@ function renderSeqView(el, seq, lanes) {
   }
   el.innerHTML = `<div class="sview">${out}</div>`;
 }
-
 function drawTrack(el, n, lanes) {
   const W = 1000, padL = 110, padR = 20, laneH = 28, top = 8;
   const H = top + lanes.length * laneH + 38, span = W - padL - padR;
@@ -617,8 +563,6 @@ function drawTrack(el, n, lanes) {
   }
   el.innerHTML = svg + '</svg>';
 }
-
-/* ================= hash visualizer ================= */
 class HashViz {
   constructor(rootId) {
     this.root = $(rootId); this.timer = null; this.tracks = []; this.ti = 0; this.si = 0;
@@ -645,7 +589,6 @@ class HashViz {
     this.q('reset').addEventListener('click', () => { this.stop(); this.si = 0; this.q('slider').value = 0; this.frame(); });
     this.q('slider').addEventListener('input', (e) => { this.stop(); this.si = Number(e.target.value); this.frame(); });
   }
-
   load({ tracks, sequence, kind, colorOf }) {
     this.stop();
     this.tracks = tracks; this.seq = sequence; this.kind = kind; this.colorOf = colorOf || (() => 0);
@@ -659,7 +602,6 @@ class HashViz {
     }));
     this.setup(); this.frame();
   }
-
   setup() {
     const t = this.tracks[this.ti];
     this.q('slider').max = t.steps.length - 1; this.q('slider').value = 0;
@@ -667,7 +609,6 @@ class HashViz {
     note.hidden = !t.truncated;
     if (t.truncated) note.textContent = `Visualisation covers the first ${fmt(t.steps.length)} windows for performance — the search itself ran over the whole sequence.`;
   }
-
   toggle() {
     if (this.timer) { this.stop(); return; }
     const steps = this.tracks[this.ti].steps;
@@ -679,15 +620,12 @@ class HashViz {
     }, 80);
   }
   stop() { clearInterval(this.timer); this.timer = null; this.q('play').textContent = 'Play'; }
-
   frame() {
     const t = this.tracks[this.ti], st = t.steps[this.si];
     const s = st.index, m = t.length, seq = this.seq, n = seq.length;
-
     let bar = kv('Window position', s) + kv('Window', esc(st.window)) + kv('Window hash', fmt(st.windowHash), st.hashHit ? 'hit' : '');
     bar += t.patternHash != null ? kv('Pattern hash', fmt(t.patternHash)) : kv('Matched', st.matchedPattern ? esc(st.matchedPattern) : '—');
     this.q('bar').innerHTML = bar;
-
     let from = 0, to = n;
     if (n > 400) { from = Math.max(0, s - 24); to = Math.min(n, s + m + 72); }
     let h = from > 0 ? '<span class="ell">…</span>' : '';
@@ -701,7 +639,6 @@ class HashViz {
     this.q('label').textContent = `${this.si + 1} / ${t.steps.length}`;
     this.math(t, st);
   }
-
   math(t, st) {
     const el = this.q('math'), s = st.index, m = t.length, seq = this.seq;
     const cfg = CFG[this.kind];
@@ -726,8 +663,6 @@ class HashViz {
 }
 const vizS = new HashViz('vizSingle');
 const vizM = new HashViz('vizMulti');
-
-/* ================= single pattern ================= */
 async function runSingle() {
   const seq = await syncSequence();
   const pattern = $('pattern').value.trim().toUpperCase();
@@ -737,32 +672,27 @@ async function runSingle() {
   state.single = { data, sequence: seq, pattern, kind: k };
   renderSingle();
 }
-
 function renderSingle() {
   const { data, sequence: seq, pattern, kind: k } = state.single;
   const n = seq.length, m = pattern.length;
   const both = data.reverseComplement !== undefined;
   const rev = data.reverseMatches || [];
   $('singleResults').hidden = false;
-
   let s = stat(data.matches.length, both ? 'Forward-strand matches' : 'Matches found');
   if (both) s += stat(data.palindromic ? 'shared' : rev.length, 'Reverse-strand matches');
   s += stat(data.collisions, 'Spurious collisions') + stat(fmt(data.hashComparisons), 'Hash comparisons')
      + stat(fmt(data.charComparisons), 'Char verifications') + stat(data.timeMs + ' ms', 'Execution time')
      + stat(fmt(data.n) + ' / ' + data.m, 'n / m');
   $('singleStats').innerHTML = s;
-
   $('strandNote').innerHTML = both
     ? `<div class="callout">Reverse complement of <code>${esc(pattern)}</code> is <code>${esc(data.reverseComplement)}</code>. ` +
       (data.palindromic ? 'This motif is palindromic — it reads the same on both strands, so every site is shared.'
                         : 'Matches of it on the forward strand are sites of your motif on the opposite strand.') + '</div>'
     : '';
-
   const lanes = [{ label: pattern + ' (+)', color: 0, positions: data.matches, len: m }];
   if (both && !data.palindromic) lanes.push({ label: data.reverseComplement + ' (−)', color: 1, positions: rev, len: m });
   drawTrack($('singleTrack'), n, lanes);
   renderSeqView($('singleSeq'), seq, lanes);
-
   const rows = (data.contexts || []).map((c) => ({ strand: '+', ...c, color: 0 }))
     .concat((data.reverseContexts || []).map((c) => ({ strand: '−', ...c, color: 1 })))
     .sort((a, b) => a.position - b.position);
@@ -773,7 +703,6 @@ function renderSingle() {
   const total = data.matches.length + rev.length;
   $('ctxNote').textContent = (total > rows.length ? `Showing the first ${rows.length} of ${fmt(total)} matches. ` : '')
     + 'Reverse-strand rows show the text as it appears on the forward strand (the reverse complement of your motif).';
-
   const has = data.steps && data.steps.length;
   $('vizSingleCard').hidden = !has;
   if (has) vizS.load({
@@ -782,7 +711,6 @@ function renderSingle() {
   });
 }
 
-/* ================= compare vs naive ================= */
 async function runCompare() {
   const seq = await syncSequence();
   const pattern = $('pattern').value.trim().toUpperCase();
@@ -801,7 +729,6 @@ async function runCompare() {
   if (d.speedup && d.speedup < 1) note += '. On short or random input the naive matcher usually fails after 1–2 characters, so both are close to O(n) in practice. Rabin–Karp\'s edge appears on repetitive data (try "Worst-case demo") and in multi-pattern search.';
   $('compareNote').textContent = note;
 }
-
 async function worstCaseDemo() {
   const m = 150, n = 30000, pat = 'A'.repeat(m - 1) + 'T';
   $('alphabet').value = 'dna'; renderPresets();
@@ -811,8 +738,6 @@ async function worstCaseDemo() {
   toast('Loaded a 30,000-base poly-A repeat with a near-matching 150-base pattern — the naive worst case.', 'info');
   await runCompare();
 }
-
-/* ================= multi pattern ================= */
 async function runMulti() {
   const seq = await syncSequence();
   const list = [...new Set($('patterns').value.split(',').map((p) => p.trim().toUpperCase()).filter(Boolean))];
@@ -822,7 +747,6 @@ async function runMulti() {
   state.multi = { data, sequence: seq, kind: k };
   renderMulti();
 }
-
 function renderMulti() {
   const { data, sequence: seq, kind: k } = state.multi;
   $('multiResults').hidden = false;
@@ -833,19 +757,15 @@ function renderMulti() {
   $('multiBody').innerHTML = data.results.map((r, i) => `
     <tr><td><span class="dot" style="background:${PALETTE[i % 5]}"></span><b class="win">${esc(r.pattern)}</b></td>
     <td>${r.count}</td><td class="pos">${fmtPositions(r.positions)}</td></tr>`).join('');
-
   const lanes = data.results.map((r, i) => ({ label: r.pattern, color: i % 5, positions: r.positions, len: r.pattern.length }));
   drawTrack($('multiTrack'), seq.length, lanes);
   renderSeqView($('multiSeq'), seq, lanes);
-
   const colorIdx = {}; data.results.forEach((r, i) => { colorIdx[r.pattern] = i; });
   vizM.load({
     tracks: (data.tracks || []).map((t) => ({ length: t.length, steps: t.steps, label: t.patterns.join(', '), truncated: t.stepsTruncated })),
     sequence: seq, kind: k, colorOf: (p) => colorIdx[p] || 0,
   });
 }
-
-/* ================= CSV export ================= */
 function exportCsv(which) {
   const st = state[which];
   if (!st) return;
@@ -862,8 +782,6 @@ function exportCsv(which) {
     download('matches.csv', ['pattern,start_0based,start_1based,length,sequence,left_context,right_context'].concat(rows.map((r) => r.join(','))).join('\n'));
   }
 }
-
-/* ================= wiring ================= */
 $('btnSearch').addEventListener('click', () => busy($('btnSearch'), runSingle));
 $('btnCompare').addEventListener('click', () => busy($('btnCompare'), runCompare));
 $('btnWorst').addEventListener('click', () => busy($('btnWorst'), worstCaseDemo));
@@ -872,7 +790,6 @@ $('exportSingle').addEventListener('click', () => exportCsv('single'));
 $('exportMulti').addEventListener('click', () => exportCsv('multi'));
 $('pattern').addEventListener('keydown', (e) => { if (e.key === 'Enter') busy($('btnSearch'), runSingle); });
 $('patterns').addEventListener('keydown', (e) => { if (e.key === 'Enter') busy($('btnMulti'), runMulti); });
-
 renderPresets();
 syncSequence().catch(() => {});
 </script>
