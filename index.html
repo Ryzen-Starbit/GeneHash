@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DNA / Protein Pattern Search — Rabin–Karp</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🧬%3C/text%3E%3C/svg%3E" />
+<style>
+:root {
+  --bg:#070f11; --glass:rgba(18,33,36,.72); --border:rgba(64,120,130,.38);
+  --text:#e6f2ef; --dim:#8fb0aa; --teal:#028090; --sea:#00a896; --mint:#02c39a;
+  --amber:#f0a202; --red:#e5484d;
+  --mono:ui-monospace,"JetBrains Mono","Fira Code",Consolas,monospace;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+[hidden] { display:none !important; }
+body {
+  font-family:var(--sans); color:var(--text); line-height:1.55; min-height:100vh;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(2,128,144,.30), transparent 60%),
+    radial-gradient(900px 500px at -10% 15%, rgba(2,195,154,.12), transparent 55%),
+    var(--bg);
+  background-attachment:fixed;
+}
+body[data-tab="single"] .only-multi { display:none !important; }
+body[data-tab="multi"] .only-single { display:none !important; }
+.app { max-width:1180px; margin:0 auto; padding:28px 22px 80px; }
+
+/* ---------- hero ---------- */
+.hero {
+  display:flex; align-items:center; justify-content:space-between; gap:24px;
+  padding:34px 36px; border-radius:20px; overflow:hidden; margin-bottom:26px;
+  border:1px solid var(--border);
+  background:linear-gradient(135deg, rgba(2,128,144,.30), rgba(2,195,154,.08) 55%, rgba(18,33,36,.6));
+}
+.hero-text { max-width:640px; }
+.eyebrow { font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--mint); font-weight:600; }
+.hero h1 { font-size:40px; line-height:1.1; letter-spacing:-1px; margin:10px 0 12px; font-weight:800; }
+.grad { background:linear-gradient(90deg,var(--mint),#7fd4ff); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.lead { color:#b9d3ce; font-size:15px; max-width:560px; }
+.pills { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+.pills span { font-size:12px; padding:5px 11px; border-radius:999px; border:1px solid var(--border); background:rgba(7,15,17,.45); color:#cfe6e1; }
+#helix { width:330px; height:150px; flex:none; }
+@media (max-width:820px) {
+  .hero { flex-direction:column; align-items:flex-start; padding:26px; }
+  .hero h1 { font-size:30px; }
+  #helix { width:100%; }
+}
+
+/* ---------- tabs / buttons ---------- */
+.tabs { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
+.tabs.sub { margin-bottom:14px; }
+.tab {
+  background:rgba(18,33,36,.6); border:1px solid var(--border); color:var(--dim);
+  padding:9px 18px; border-radius:10px; cursor:pointer; font-size:13px; font-weight:600; font-family:var(--sans);
+  transition:all .15s;
+}
+.tab:hover { color:var(--text); border-color:var(--sea); }
+.tab.active { background:linear-gradient(135deg,var(--teal),var(--sea)); border-color:transparent; color:#fff; box-shadow:0 6px 18px rgba(2,128,144,.35); }
+.btn {
+  border:none; border-radius:10px; padding:10px 18px; font-size:13px; font-weight:600; cursor:pointer;
+  font-family:var(--sans); color:#fff; transition:all .15s;
+}
+.btn.primary { background:linear-gradient(135deg,var(--teal),var(--sea)); box-shadow:0 6px 18px rgba(2,128,144,.3); }
+.btn.primary:hover:not(:disabled) { filter:brightness(1.12); transform:translateY(-1px); }
+.btn.ghost { background:transparent; border:1px solid var(--border); color:var(--dim); }
+.btn.ghost:hover:not(:disabled) { border-color:var(--mint); color:var(--mint); }
+.btn.sm { padding:7px 14px; font-size:12px; }
+.btn:disabled { opacity:.55; cursor:not-allowed; }
+.btn.loading::after {
+  content:""; display:inline-block; width:12px; height:12px; margin-left:8px; vertical-align:-2px;
+  border:2px solid rgba(255,255,255,.35); border-top-color:#fff; border-radius:50%; animation:spin .7s linear infinite;
+}
+@keyframes spin { to { transform:rotate(360deg); } }
+.btn-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+
+/* ---------- cards / forms ---------- */
+.card {
+  background:var(--glass); backdrop-filter:blur(10px); border:1px solid var(--border);
+  border-radius:16px; padding:22px; margin-bottom:20px; box-shadow:0 10px 30px rgba(0,0,0,.25);
+}
+.card h2 {
+  display:flex; align-items:center; gap:10px; font-size:13px; text-transform:uppercase;
+  letter-spacing:1.6px; color:var(--sea); margin-bottom:18px; font-weight:700;
+}
+.card h2 .spacer { flex:1; }
+.step {
+  width:24px; height:24px; border-radius:50%; display:grid; place-items:center; flex:none;
+  background:linear-gradient(135deg,var(--teal),var(--mint)); color:#04211a; font-size:12px; font-weight:800;
+}
+label { display:block; font-size:12px; color:var(--dim); margin-bottom:6px; }
+input[type="text"], textarea, select {
+  width:100%; background:rgba(7,15,17,.75); border:1px solid var(--border); border-radius:10px;
+  color:var(--text); padding:11px 13px; font-family:var(--mono); font-size:13px; outline:none; transition:all .15s;
+}
+input:focus, textarea:focus, select:focus { border-color:var(--mint); box-shadow:0 0 0 3px rgba(2,195,154,.15); }
+textarea { resize:vertical; min-height:110px; letter-spacing:1px; line-height:1.5; }
+.grid2 { display:grid; grid-template-columns:1fr 1.4fr; gap:16px; margin-bottom:16px; }
+@media (max-width:760px) { .grid2 { grid-template-columns:1fr; } }
+.inline { display:flex; gap:8px; }
+.inline input { flex:1; }
+.check { display:flex; align-items:center; gap:8px; margin-top:12px; font-size:13px; color:var(--dim); cursor:pointer; }
+.check input { accent-color:var(--mint); width:16px; height:16px; }
+.check.disabled { opacity:.45; cursor:not-allowed; }
+.hint { font-size:12px; color:var(--dim); margin-top:6px; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; align-items:center; }
+.chips .cap { font-size:11px; text-transform:uppercase; letter-spacing:1.2px; color:var(--dim); margin-right:2px; }
+.chip {
+  font-size:12px; padding:5px 11px; border-radius:999px; border:1px solid var(--border);
+  background:rgba(7,15,17,.55); color:var(--dim); cursor:pointer; font-family:var(--sans); transition:all .15s;
+}
+.chip:hover { border-color:var(--mint); color:var(--text); }
+.chip b { color:var(--mint); font-family:var(--mono); font-weight:600; margin-left:6px; }
+.drop.over textarea { border-color:var(--mint); box-shadow:0 0 0 3px rgba(2,195,154,.2); }
+
+/* ---------- sequence stats ---------- */
+.seqstats {
+  display:flex; gap:22px; flex-wrap:wrap; align-items:center; margin-top:14px; padding:13px 16px;
+  border:1px solid var(--border); border-radius:12px; background:rgba(7,15,17,.5);
+}
+.seqstats .item .k { font-size:10.5px; text-transform:uppercase; letter-spacing:1.2px; color:var(--dim); }
+.seqstats .item .v { font-family:var(--mono); font-size:15px; font-weight:700; color:var(--mint); }
+.seqstats .hdr { flex:1 1 100%; font-size:12px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.comp { display:flex; height:9px; border-radius:99px; overflow:hidden; min-width:200px; flex:1; background:#0b1a1d; }
+.comp span { display:block; height:100%; }
+.complegend { display:flex; gap:12px; font-family:var(--mono); font-size:11px; color:var(--dim); }
+.complegend i { display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:4px; }
+
+/* ---------- results ---------- */
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+.stat { background:rgba(24,44,48,.7); border:1px solid var(--border); border-radius:12px; padding:14px 16px; }
+.stat .value { font-size:22px; font-weight:800; color:var(--mint); font-family:var(--mono); }
+.stat .label { font-size:11px; color:var(--dim); margin-top:3px; text-transform:uppercase; letter-spacing:.9px; }
+.note { font-size:12px; color:var(--dim); margin-top:12px; }
+.note code, .callout code { font-family:var(--mono); color:var(--mint); }
+.callout { margin-top:14px; padding:11px 14px; border-radius:10px; background:rgba(2,128,144,.14); border:1px solid rgba(2,128,144,.45); font-size:13px; color:#cfe6e1; }
+
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th, td { text-align:left; padding:10px 12px; border-bottom:1px solid rgba(64,120,130,.25); }
+th { color:var(--dim); font-size:11px; text-transform:uppercase; letter-spacing:1px; font-weight:600; }
+td { font-family:var(--mono); }
+td.win { color:var(--mint); font-weight:700; }
+.scroll { max-height:320px; overflow:auto; border:1px solid var(--border); border-radius:12px; }
+.scroll table th { position:sticky; top:0; background:#0f1f22; }
+.dot { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:8px; vertical-align:-1px; }
+.ctx .l, .ctx .r { color:#5f8a8a; }
+.ctx .m { padding:1px 3px; border-radius:3px; font-weight:700; color:#04121a; }
+.pos { color:var(--dim); word-break:break-all; }
+
+/* match track */
+.track svg { width:100%; height:auto; display:block; }
+.track text { font-family:var(--mono); font-size:11px; fill:#8fb0aa; }
+
+/* sequence blocks */
+.sview {
+  font-family:var(--mono); font-size:13px; background:rgba(7,15,17,.75); border:1px solid var(--border);
+  border-radius:12px; padding:12px 14px; max-height:300px; overflow:auto; margin-top:14px;
+}
+.sl { display:flex; gap:16px; white-space:nowrap; line-height:1.9; }
+.ln { color:#4c7072; min-width:48px; text-align:right; user-select:none; }
+.sq span { padding:1px .5px; border-radius:2px; }
+.nA { color:#6ee7c8; } .nC { color:#8fa8ff; } .nG { color:#f5c56a; } .nT { color:#ff9095; }
+.h0 { background:#02c39a; } .h1 { background:#6c8cff; } .h2 { background:#d478f0; }
+.h3 { background:#ff7a59; } .h4 { background:#a3e635; }
+.hc { background:var(--amber); } .hw { background:rgba(2,128,144,.65); color:#fff; }
+.h0,.h1,.h2,.h3,.h4,.hc { color:#04121a; font-weight:700; }
+.legend { display:flex; gap:18px; flex-wrap:wrap; font-size:12px; color:var(--dim); margin-top:12px; }
+.legend .sw { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+
+/* visualizer */
+.hash-bar {
+  display:flex; gap:26px; flex-wrap:wrap; padding:14px 16px; margin-bottom:14px;
+  background:rgba(24,44,48,.7); border:1px solid var(--border); border-radius:12px; font-family:var(--mono);
+}
+.hash-bar .k { display:block; font-size:10.5px; color:var(--dim); text-transform:uppercase; letter-spacing:1.1px; }
+.hash-bar .v { font-size:15px; font-weight:700; color:var(--mint); }
+.hash-bar .v.hit { color:var(--amber); }
+.vseq {
+  font-family:var(--mono); font-size:16px; letter-spacing:3px; line-height:2.2; word-break:break-all;
+  background:rgba(7,15,17,.75); border:1px solid var(--border); border-radius:12px; padding:14px 16px;
+}
+.vseq span { padding:2px 1px; border-radius:3px; }
+.vseq .ell { color:var(--dim); }
+.controls { display:flex; align-items:center; gap:14px; margin-top:14px; flex-wrap:wrap; }
+.controls input[type=range] { flex:1; min-width:140px; accent-color:var(--mint); }
+.controls .note { margin:0; font-family:var(--mono); }
+.math {
+  margin-top:16px; padding:14px 16px; border:1px dashed rgba(2,195,154,.5); border-radius:12px;
+  background:rgba(2,195,154,.05); font-family:var(--mono); font-size:12.5px; color:#cfe6e1; line-height:1.95;
+}
+.math .t { font-family:var(--sans); font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:var(--mint); font-weight:700; margin-bottom:2px; }
+.math .num { color:#fff; font-weight:700; } .math .ok { color:var(--mint); font-weight:700; } .math .dim { color:var(--dim); }
+
+/* toasts */
+.toasts { position:fixed; top:18px; right:18px; display:flex; flex-direction:column; gap:10px; z-index:99; max-width:400px; }
+.toast {
+  padding:12px 16px; border-radius:12px; font-size:13px; border:1px solid; backdrop-filter:blur(10px);
+  animation:slide .25s ease; box-shadow:0 10px 30px rgba(0,0,0,.4);
+}
+.toast.error { background:rgba(60,20,24,.92); border-color:var(--red); color:#ffc4c6; }
+.toast.ok { background:rgba(8,50,42,.92); border-color:var(--mint); color:#bff5e6; }
+.toast.info { background:rgba(10,42,52,.92); border-color:var(--teal); color:#c8ecf3; }
+.toast.out { opacity:0; transform:translateX(20px); transition:all .35s; }
+@keyframes slide { from { opacity:0; transform:translateX(24px); } to { opacity:1; transform:none; } }
+.foot { text-align:center; color:#4c7072; font-size:12px; margin-top:34px; }
+</style>
+</head>
+<body data-tab="single">
+<div class="toasts" id="toasts"></div>
+<div class="app">
+
+  <header class="hero">
+    <div class="hero-text">
+      <div class="eyebrow">DAA PBL · String Matching (Hashing)</div>
+      <h1>DNA / Protein <span class="grad">Pattern Search</span></h1>
+      <p class="lead">Find motifs in real sequences with the Rabin–Karp rolling hash. Watch the hash slide, see collisions get caught, and search both DNA strands.</p>
+      <div class="pills">
+        <span>O(n + m) expected</span><span>Rolling hash</span><span>DNA + Protein</span><span>Both strands</span><span>FASTA &amp; NCBI</span>
+      </div>
+    </div>
+    <canvas id="helix"></canvas>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="single">Single Pattern</button>
+    <button class="tab" data-tab="multi">Multi-Pattern</button>
+  </div>
+
+  <!-- ============ STEP 1: SEQUENCE ============ -->
+  <div class="card">
+    <h2><span class="step">1</span> Sequence</h2>
+
+    <div class="grid2">
+      <div>
+        <label>Alphabet</label>
+        <select id="alphabet">
+          <option value="dna">DNA — A, C, G, T (d = 4)</option>
+          <option value="protein">Protein — 20 amino acids (d = 20)</option>
+        </select>
+      </div>
+      <div>
+        <label>Fetch a real sequence from NCBI (accession number)</label>
+        <div class="inline">
+          <input type="text" id="accession" placeholder="e.g. NC_045512.2" />
+          <button class="btn ghost" id="btnFetch">Fetch</button>
+        </div>
+        <div class="chips" id="accChips"></div>
+      </div>
+    </div>
+
+    <label>Sequence — paste plain text or FASTA, or drop a file</label>
+    <div class="drop" id="drop">
+      <textarea id="rawInput" spellcheck="false">GATTACACAGATTACAGGATTACAAATTGCAGGTACCGATTACATTGCA</textarea>
+    </div>
+    <div class="btn-row" style="margin-top:10px">
+      <button class="btn ghost sm" id="btnUpload">Upload FASTA file</button>
+      <button class="btn ghost sm" id="btnSample">Random sample (300)</button>
+      <input type="file" id="fileInput" accept=".fasta,.fa,.fna,.faa,.txt" hidden />
+    </div>
+    <div class="seqstats" id="seqStats" hidden></div>
+  </div>
+
+  <!-- ============ STEP 2: PATTERN ============ -->
+  <div class="card">
+    <h2><span class="step">2</span> Pattern</h2>
+
+    <div class="only-single">
+      <label>Pattern / motif (P)</label>
+      <input type="text" id="pattern" value="GATTACA" spellcheck="false" />
+      <label class="check" id="strandLabel">
+        <input type="checkbox" id="bothStrands" checked />
+        Also search the reverse strand (reverse complement) — DNA only
+      </label>
+    </div>
+
+    <div class="only-multi">
+      <label>Patterns / motifs (P) — comma separated</label>
+      <input type="text" id="patterns" value="GATTACA, TTGCA, ACGT" spellcheck="false" />
+    </div>
+
+    <div class="chips" id="presets"></div>
+
+    <div class="btn-row">
+      <button class="btn primary only-single" id="btnSearch">Run Rabin–Karp</button>
+      <button class="btn ghost only-single" id="btnCompare">Compare vs Naive</button>
+      <button class="btn ghost only-single" id="btnWorst" title="Loads a poly-A repeat region where naive matching hits its O(n·m) worst case">Worst-case demo</button>
+      <button class="btn primary only-multi" id="btnMulti">Run Multi-Pattern Search</button>
+    </div>
+  </div>
+
+  <!-- ============ SINGLE RESULTS ============ -->
+  <section class="only-single" id="singleResults" hidden>
+    <div class="card">
+      <h2>Results <span class="spacer"></span><button class="btn ghost sm" id="exportSingle">Export CSV</button></h2>
+      <div class="stats" id="singleStats"></div>
+      <div id="strandNote"></div>
+    </div>
+
+    <div class="card">
+      <h2>Match track</h2>
+      <div class="track" id="singleTrack"></div>
+      <div id="singleSeq"></div>
+    </div>
+
+    <div class="card" id="ctxCard">
+      <h2>Match context</h2>
+      <div class="scroll"><table class="ctx"><thead><tr><th>#</th><th>Strand</th><th>Start (0-based)</th><th>Start (1-based)</th><th>Context</th></tr></thead><tbody id="ctxBody"></tbody></table></div>
+      <p class="note" id="ctxNote"></p>
+    </div>
+
+    <div class="card" id="vizSingleCard">
+      <h2>Rolling hash visualizer</h2>
+      <div id="vizSingle"></div>
+    </div>
+  </section>
+
+  <section class="only-single" id="compareCard" hidden>
+    <div class="card">
+      <h2>Rabin–Karp vs Naive</h2>
+      <table>
+        <thead><tr><th>Metric</th><th>Rabin–Karp</th><th>Naive</th></tr></thead>
+        <tbody id="compareBody"></tbody>
+      </table>
+      <p class="note" id="compareNote"></p>
+    </div>
+  </section>
+
+  <!-- ============ MULTI RESULTS ============ -->
+  <section class="only-multi" id="multiResults" hidden>
+    <div class="card">
+      <h2>Results <span class="spacer"></span><button class="btn ghost sm" id="exportMulti">Export CSV</button></h2>
+      <div class="stats" id="multiStats"></div>
+      <div class="scroll" style="margin-top:16px"><table>
+        <thead><tr><th>Motif</th><th>Occurrences</th><th>Positions (0-based)</th></tr></thead>
+        <tbody id="multiBody"></tbody>
+      </table></div>
+    </div>
+
+    <div class="card">
+      <h2>Match track</h2>
+      <div class="track" id="multiTrack"></div>
+      <div id="multiSeq"></div>
+    </div>
+
+    <div class="card">
+      <h2>Rolling hash visualizer</h2>
+      <div id="vizMulti"></div>
+    </div>
+  </section>
+
+  <p class="foot">Rabin–Karp · Design and Analysis of Algorithms</p>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+/* ================= constants ================= */
+const CFG = {
+  dna:     { alphabet: 'ACGT', d: 4 },
+  protein: { alphabet: 'ACDEFGHIKLMNPQRSTVWY', d: 20 },
+};
+const PRIME = 1000000007n;              // must match DEFAULT_PRIME in the backend
+const PALETTE = ['#02c39a', '#6c8cff', '#d478f0', '#ff7a59', '#a3e635'];
+const BASE_COLORS = { A: '#02c39a', C: '#6c8cff', G: '#f0a202', T: '#e5484d' };
+const PRESETS = {
+  dna: [['EcoRI', 'GAATTC'], ['BamHI', 'GGATCC'], ['HindIII', 'AAGCTT'],
+        ['TATA box', 'TATAAA'], ['Start codon', 'ATG'], ['Telomere repeat', 'TTAGGG']],
+  protein: [['His-tag', 'HHHHHH'], ['FLAG tag', 'DYKDDDDK'], ['HA tag', 'YPYDVPDYA'],
+            ['Myc tag', 'EQKLISEEDL'], ['Strep-tag II', 'WSHPQFEK']],
+};
+const ACCESSIONS = [['SARS-CoV-2', 'NC_045512.2'], ['Phage λ', 'NC_001416.1'], ['Human mtDNA', 'NC_012920.1']];
+
+const state = { tab: 'single', sequence: '', header: null, stats: null, single: null, multi: null, lastRaw: null };
+
+/* ================= helpers ================= */
+const fmt = (x) => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const kind = () => $('alphabet').value;
+const unit = () => (kind() === 'dna' ? 'bases' : 'residues');
+
+async function api(path, body) {
+  const res = await fetch('/api' + path, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  });
+  let data;
+  try { data = await res.json(); } catch (e) { throw new Error('Server error (' + res.status + ')'); }
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+function toast(msg, type = 'error') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  $('toasts').appendChild(el);
+  setTimeout(() => el.classList.add('out'), 5200);
+  setTimeout(() => el.remove(), 5700);
+}
+
+async function busy(btn, fn) {
+  if (btn.disabled) return;
+  btn.disabled = true; btn.classList.add('loading');
+  try { await fn(); }
+  catch (e) { toast(e.message || String(e)); }
+  finally { btn.disabled = false; btn.classList.remove('loading'); }
+}
+
+const stat = (v, l) => `<div class="stat"><div class="value">${v}</div><div class="label">${l}</div></div>`;
+const kv = (k, v, cls = '') => `<div><span class="k">${k}</span><span class="v ${cls}">${v}</span></div>`;
+function fmtPositions(arr, cap = 40) {
+  if (!arr.length) return '—';
+  const shown = arr.slice(0, cap).join(', ');
+  return arr.length > cap ? `${shown} … <span class="dim">(+${arr.length - cap} more)</span>` : shown;
+}
+function toFasta(header, seq) {
+  return '>' + (header || 'sequence') + '\n' + seq.replace(/(.{80})/g, '$1\n').trim();
+}
+function modpow(b, e, m) {
+  let r = 1n; b %= m;
+  while (e > 0n) { if (e & 1n) r = (r * b) % m; b = (b * b) % m; e >>= 1n; }
+  return r;
+}
+function download(name, text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
+  a.download = name; a.click(); URL.revokeObjectURL(a.href);
+}
+
+/* ================= hero helix ================= */
+(function helix() {
+  const c = $('helix'), ctx = c.getContext('2d');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let t = 0;
+  function size() {
+    const dpr = window.devicePixelRatio || 1;
+    c.width = c.clientWidth * dpr; c.height = c.clientHeight * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function draw() {
+    const W = c.clientWidth, H = c.clientHeight, N = 26;
+    ctx.clearRect(0, 0, W, H);
+    for (let i = 0; i < N; i++) {
+      const x = 10 + i * ((W - 20) / (N - 1));
+      const ph = i * 0.5 + t, s = Math.sin(ph), depth = Math.cos(ph);
+      const y1 = H / 2 + s * H * 0.34, y2 = H / 2 - s * H * 0.34;
+      ctx.strokeStyle = 'rgba(143,176,170,' + (0.18 + 0.12 * Math.abs(depth)) + ')';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y2); ctx.stroke();
+      ctx.fillStyle = 'rgba(2,195,154,' + (0.55 + 0.4 * depth) + ')';
+      ctx.beginPath(); ctx.arc(x, y1, 3.4 + depth * 1.3, 0, 6.283); ctx.fill();
+      ctx.fillStyle = 'rgba(108,140,255,' + (0.55 - 0.4 * depth) + ')';
+      ctx.beginPath(); ctx.arc(x, y2, 3.4 - depth * 1.3, 0, 6.283); ctx.fill();
+    }
+    t += 0.03;
+    if (!reduce) requestAnimationFrame(draw);
+  }
+  size(); window.addEventListener('resize', size); draw();
+})();
+
+/* ================= sequence input ================= */
+function applyParsed(data) {
+  state.sequence = data.sequence; state.header = data.header; state.stats = data.stats;
+  renderSeqStats();
+}
+
+async function syncSequence() {
+  const raw = $('rawInput').value;
+  const data = await api('/parse', { raw, alphabet: kind() });
+  applyParsed(data);
+  if (data.multiRecord && raw !== state.lastRaw) toast('Multiple FASTA records found — using the first one.', 'info');
+  state.lastRaw = raw;
+  return data.sequence;
+}
+
+function renderSeqStats() {
+  const el = $('seqStats'), s = state.stats;
+  if (!s) { el.hidden = true; return; }
+  let html = '';
+  if (state.header) html += `<div class="hdr">▸ ${esc(state.header)}</div>`;
+  html += `<div class="item"><div class="k">Length</div><div class="v">${fmt(s.length)} ${unit()}</div></div>`;
+  if (s.gcContent !== undefined) {
+    html += `<div class="item"><div class="k">GC content</div><div class="v">${s.gcContent}%</div></div>`;
+    const comp = s.composition;
+    html += '<div class="comp">' + 'ACGT'.split('').map((b) =>
+      `<span style="width:${100 * (comp[b] || 0) / s.length}%;background:${BASE_COLORS[b]}"></span>`).join('') + '</div>';
+    html += '<div class="complegend">' + 'ACGT'.split('').map((b) =>
+      `<span><i style="background:${BASE_COLORS[b]}"></i>${b} ${fmt(comp[b] || 0)}</span>`).join('') + '</div>';
+  }
+  el.innerHTML = html; el.hidden = false;
+}
+
+async function loadFile(file) {
+  if (file.size > 10 * 1024 * 1024) throw new Error('File is larger than 10 MB.');
+  const text = await file.text();
+  $('rawInput').value = text;
+  await syncSequence();
+  toast(`Loaded ${file.name}`, 'ok');
+}
+
+async function fetchNcbi() {
+  const acc = $('accession').value.trim();
+  if (!acc) throw new Error('Enter an accession number, e.g. NC_045512.2');
+  const data = await api('/fetch', { accession: acc, alphabet: kind() });
+  $('rawInput').value = toFasta(data.header, data.sequence);
+  state.lastRaw = $('rawInput').value;
+  applyParsed(data);
+  toast(`Loaded ${fmt(data.stats.length)} ${unit()} from NCBI`, 'ok');
+}
+
+const drop = $('drop');
+['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', (e) => {
+  const f = e.dataTransfer.files[0];
+  if (f) busy($('btnUpload'), () => loadFile(f));
+});
+$('btnUpload').addEventListener('click', () => $('fileInput').click());
+$('fileInput').addEventListener('change', (e) => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (f) busy($('btnUpload'), () => loadFile(f));
+});
+$('btnFetch').addEventListener('click', () => busy($('btnFetch'), fetchNcbi));
+$('accession').addEventListener('keydown', (e) => { if (e.key === 'Enter') busy($('btnFetch'), fetchNcbi); });
+$('btnSample').addEventListener('click', () => busy($('btnSample'), async () => {
+  const data = await api('/sample', { length: 300, alphabet: kind(), mode: 'random' });
+  $('rawInput').value = data.sequence;
+  await syncSequence();
+}));
+$('rawInput').addEventListener('blur', () => { syncSequence().catch(() => {}); });
+
+/* ================= presets / alphabet ================= */
+function renderPresets() {
+  const k = kind();
+  $('presets').innerHTML = '<span class="cap">Common motifs</span>' +
+    PRESETS[k].map(([name, seq]) => `<button class="chip" data-seq="${seq}">${name}<b>${seq}</b></button>`).join('');
+  $('presets').querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => {
+    const seq = b.dataset.seq;
+    if (state.tab === 'single') { $('pattern').value = seq; return; }
+    const cur = $('patterns').value.split(',').map((s) => s.trim()).filter(Boolean);
+    if (!cur.includes(seq)) cur.push(seq);
+    $('patterns').value = cur.join(', ');
+  }));
+  $('accChips').innerHTML = k === 'dna'
+    ? ACCESSIONS.map(([n, a]) => `<button class="chip" data-acc="${a}">${n}<b>${a}</b></button>`).join('') : '';
+  $('accChips').querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => {
+    $('accession').value = b.dataset.acc; busy($('btnFetch'), fetchNcbi);
+  }));
+}
+
+function onAlphabetChange() {
+  renderPresets();
+  const dna = kind() === 'dna';
+  $('bothStrands').disabled = !dna;
+  $('strandLabel').classList.toggle('disabled', !dna);
+  $('accession').placeholder = dna ? 'e.g. NC_045512.2' : 'protein accession, e.g. NP_000509.1';
+  syncSequence().catch(() => {});
+}
+$('alphabet').addEventListener('change', onAlphabetChange);
+
+document.querySelectorAll('.tab').forEach((btn) => btn.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
+  btn.classList.add('active');
+  state.tab = btn.dataset.tab;
+  document.body.dataset.tab = state.tab;
+}));
+
+/* ================= sequence view & track ================= */
+function markLanes(n, lanes) {
+  const cls = new Array(n).fill(null);
+  lanes.forEach((ln) => ln.positions.forEach((p) => {
+    for (let i = p; i < p + ln.len && i < n; i++) if (cls[i] === null) cls[i] = 'h' + (ln.color % 5);
+  }));
+  return cls;
+}
+
+function renderSeqView(el, seq, lanes) {
+  const n = seq.length;
+  if (n > 3000) {
+    el.innerHTML = `<p class="note">Sequence is ${fmt(n)} ${unit()} — too long to print in full. Use the match track above and the context table.</p>`;
+    return;
+  }
+  const cls = markLanes(n, lanes), L = 60;
+  let out = '';
+  for (let i = 0; i < n; i += L) {
+    out += `<div class="sl"><span class="ln">${i + 1}</span><span class="sq">`;
+    for (let j = i; j < Math.min(i + L, n); j++) {
+      if (j > i && (j - i) % 10 === 0) out += ' ';
+      out += `<span class="${cls[j] || 'n' + seq[j]}">${seq[j]}</span>`;
+    }
+    out += '</span></div>';
+  }
+  el.innerHTML = `<div class="sview">${out}</div>`;
+}
+
+function drawTrack(el, n, lanes) {
+  const W = 1000, padL = 110, padR = 20, laneH = 28, top = 8;
+  const H = top + lanes.length * laneH + 38, span = W - padL - padR;
+  const x = (p) => padL + (p / n) * span;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  lanes.forEach((ln, i) => {
+    const y = top + i * laneH, col = PALETTE[ln.color % 5];
+    svg += `<rect x="${padL}" y="${y + 4}" width="${span}" height="16" rx="8" fill="#0b1a1d" stroke="#23424a"/>`;
+    const label = ln.label.length > 14 ? ln.label.slice(0, 13) + '…' : ln.label;
+    svg += `<text x="6" y="${y + 16}" fill="${col}" style="fill:${col}">${esc(label)} · ${ln.positions.length}</text>`;
+    const w = Math.max(2, (ln.len / n) * span);
+    ln.positions.slice(0, 4000).forEach((p) => {
+      svg += `<rect x="${x(p).toFixed(1)}" y="${y + 2}" width="${w.toFixed(1)}" height="20" rx="1.5" fill="${col}"><title>${esc(ln.label)} at ${p}</title></rect>`;
+    });
+  });
+  const ay = top + lanes.length * laneH + 6;
+  svg += `<line x1="${padL}" y1="${ay}" x2="${W - padR}" y2="${ay}" stroke="#3b6468"/>`;
+  for (let k = 0; k <= 4; k++) {
+    const p = Math.round((n * k) / 4), tx = x(p);
+    svg += `<line x1="${tx}" y1="${ay}" x2="${tx}" y2="${ay + 6}" stroke="#3b6468"/>`;
+    svg += `<text x="${tx}" y="${ay + 20}" text-anchor="${k === 0 ? 'start' : k === 4 ? 'end' : 'middle'}">${fmt(p)}</text>`;
+  }
+  el.innerHTML = svg + '</svg>';
+}
+
+/* ================= hash visualizer ================= */
+class HashViz {
+  constructor(rootId) {
+    this.root = $(rootId); this.timer = null; this.tracks = []; this.ti = 0; this.si = 0;
+    this.seq = ''; this.kind = 'dna'; this.colorOf = () => 0;
+    this.root.innerHTML = `
+      <div class="tabs sub" data-k="tabs"></div>
+      <div class="hash-bar" data-k="bar"></div>
+      <div class="vseq" data-k="seq"></div>
+      <div class="legend">
+        <span><i class="sw" style="background:rgba(2,128,144,.75)"></i>current window</span>
+        <span><i class="sw" style="background:#02c39a"></i>verified match</span>
+        <span><i class="sw" style="background:#f0a202"></i>hash collision (false positive)</span>
+      </div>
+      <div class="controls">
+        <button class="btn primary sm" data-k="play">Play</button>
+        <button class="btn ghost sm" data-k="reset">Reset</button>
+        <input type="range" data-k="slider" min="0" max="0" value="0" />
+        <span class="note" data-k="label"></span>
+      </div>
+      <div class="math" data-k="math"></div>
+      <p class="note" data-k="note" hidden></p>`;
+    this.q = (k) => this.root.querySelector(`[data-k="${k}"]`);
+    this.q('play').addEventListener('click', () => this.toggle());
+    this.q('reset').addEventListener('click', () => { this.stop(); this.si = 0; this.q('slider').value = 0; this.frame(); });
+    this.q('slider').addEventListener('input', (e) => { this.stop(); this.si = Number(e.target.value); this.frame(); });
+  }
+
+  load({ tracks, sequence, kind, colorOf }) {
+    this.stop();
+    this.tracks = tracks; this.seq = sequence; this.kind = kind; this.colorOf = colorOf || (() => 0);
+    this.ti = 0; this.si = 0;
+    const tabs = this.q('tabs');
+    tabs.innerHTML = tracks.length > 1
+      ? tracks.map((t, i) => `<button class="tab ${i ? '' : 'active'}" data-i="${i}">length ${t.length} · ${esc(t.label)}</button>`).join('') : '';
+    tabs.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
+      tabs.querySelectorAll('.tab').forEach((x) => x.classList.remove('active')); b.classList.add('active');
+      this.stop(); this.ti = Number(b.dataset.i); this.si = 0; this.setup(); this.frame();
+    }));
+    this.setup(); this.frame();
+  }
+
+  setup() {
+    const t = this.tracks[this.ti];
+    this.q('slider').max = t.steps.length - 1; this.q('slider').value = 0;
+    const note = this.q('note');
+    note.hidden = !t.truncated;
+    if (t.truncated) note.textContent = `Visualisation covers the first ${fmt(t.steps.length)} windows for performance — the search itself ran over the whole sequence.`;
+  }
+
+  toggle() {
+    if (this.timer) { this.stop(); return; }
+    const steps = this.tracks[this.ti].steps;
+    if (this.si >= steps.length - 1) this.si = 0;
+    this.q('play').textContent = 'Pause';
+    this.timer = setInterval(() => {
+      if (this.si >= steps.length - 1) { this.stop(); return; }
+      this.si++; this.q('slider').value = this.si; this.frame();
+    }, 80);
+  }
+  stop() { clearInterval(this.timer); this.timer = null; this.q('play').textContent = 'Play'; }
+
+  frame() {
+    const t = this.tracks[this.ti], st = t.steps[this.si];
+    const s = st.index, m = t.length, seq = this.seq, n = seq.length;
+
+    let bar = kv('Window position', s) + kv('Window', esc(st.window)) + kv('Window hash', fmt(st.windowHash), st.hashHit ? 'hit' : '');
+    bar += t.patternHash != null ? kv('Pattern hash', fmt(t.patternHash)) : kv('Matched', st.matchedPattern ? esc(st.matchedPattern) : '—');
+    this.q('bar').innerHTML = bar;
+
+    let from = 0, to = n;
+    if (n > 400) { from = Math.max(0, s - 24); to = Math.min(n, s + m + 72); }
+    let h = from > 0 ? '<span class="ell">…</span>' : '';
+    for (let i = from; i < to; i++) {
+      let c = 'n' + seq[i];
+      if (i >= s && i < s + m) c = st.isMatch ? 'h' + (this.colorOf(st.matchedPattern) % 5) : st.isCollision ? 'hc' : 'hw';
+      h += `<span class="${c}">${seq[i]}</span>`;
+    }
+    if (to < n) h += '<span class="ell">…</span>';
+    this.q('seq').innerHTML = h;
+    this.q('label').textContent = `${this.si + 1} / ${t.steps.length}`;
+    this.math(t, st);
+  }
+
+  math(t, st) {
+    const el = this.q('math'), s = st.index, m = t.length, seq = this.seq;
+    const cfg = CFG[this.kind];
+    if (s + m >= seq.length) {
+      el.innerHTML = '<div class="t">Rolling hash update</div><span class="dim">Last window — nothing left to slide into.</span>';
+      return;
+    }
+    const d = BigInt(cfg.d), idx = (ch) => BigInt(cfg.alphabet.indexOf(ch));
+    const h = modpow(d, BigInt(m - 1), PRIME);
+    const old = BigInt(st.windowHash), outC = seq[s], inC = seq[s + m];
+    let nw = (d * (old - idx(outC) * h) + idx(inC)) % PRIME;
+    if (nw < 0n) nw += PRIME;
+    const next = t.steps[this.si + 1];
+    const verdict = next ? (BigInt(next.windowHash) === nw ? '<span class="ok">✓ matches the next window\'s hash</span>' : '<span style="color:#e5484d">✗ mismatch</span>') : '';
+    el.innerHTML = `
+      <div class="t">Rolling hash update · window ${s} → ${s + 1} in O(1)</div>
+      <div><span class="dim">new = (d × (old − out × h) + in) mod q</span></div>
+      <div>d = <span class="num">${d}</span> &nbsp; h = d<sup>m−1</sup> mod q = <span class="num">${fmt(h)}</span> &nbsp; q = <span class="num">${fmt(PRIME)}</span></div>
+      <div>out = <span class="num">${outC}</span> (${idx(outC)}) &nbsp; in = <span class="num">${inC}</span> (${idx(inC)}) &nbsp; old = <span class="num">${fmt(old)}</span></div>
+      <div>new = (${d} × (${fmt(old)} − ${idx(outC)} × ${fmt(h)}) + ${idx(inC)}) mod q = <span class="num">${fmt(nw)}</span> ${verdict}</div>`;
+  }
+}
+const vizS = new HashViz('vizSingle');
+const vizM = new HashViz('vizMulti');
+
+/* ================= single pattern ================= */
+async function runSingle() {
+  const seq = await syncSequence();
+  const pattern = $('pattern').value.trim().toUpperCase();
+  if (!pattern) throw new Error('Enter a pattern to search for.');
+  const k = kind();
+  const data = await api('/search', { sequence: seq, pattern, alphabet: k, recordSteps: true, bothStrands: $('bothStrands').checked });
+  state.single = { data, sequence: seq, pattern, kind: k };
+  renderSingle();
+}
+
+function renderSingle() {
+  const { data, sequence: seq, pattern, kind: k } = state.single;
+  const n = seq.length, m = pattern.length;
+  const both = data.reverseComplement !== undefined;
+  const rev = data.reverseMatches || [];
+  $('singleResults').hidden = false;
+
+  let s = stat(data.matches.length, both ? 'Forward-strand matches' : 'Matches found');
+  if (both) s += stat(data.palindromic ? 'shared' : rev.length, 'Reverse-strand matches');
+  s += stat(data.collisions, 'Spurious collisions') + stat(fmt(data.hashComparisons), 'Hash comparisons')
+     + stat(fmt(data.charComparisons), 'Char verifications') + stat(data.timeMs + ' ms', 'Execution time')
+     + stat(fmt(data.n) + ' / ' + data.m, 'n / m');
+  $('singleStats').innerHTML = s;
+
+  $('strandNote').innerHTML = both
+    ? `<div class="callout">Reverse complement of <code>${esc(pattern)}</code> is <code>${esc(data.reverseComplement)}</code>. ` +
+      (data.palindromic ? 'This motif is palindromic — it reads the same on both strands, so every site is shared.'
+                        : 'Matches of it on the forward strand are sites of your motif on the opposite strand.') + '</div>'
+    : '';
+
+  const lanes = [{ label: pattern + ' (+)', color: 0, positions: data.matches, len: m }];
+  if (both && !data.palindromic) lanes.push({ label: data.reverseComplement + ' (−)', color: 1, positions: rev, len: m });
+  drawTrack($('singleTrack'), n, lanes);
+  renderSeqView($('singleSeq'), seq, lanes);
+
+  const rows = (data.contexts || []).map((c) => ({ strand: '+', ...c, color: 0 }))
+    .concat((data.reverseContexts || []).map((c) => ({ strand: '−', ...c, color: 1 })))
+    .sort((a, b) => a.position - b.position);
+  $('ctxBody').innerHTML = rows.length ? rows.map((r, i) => `
+    <tr><td>${i + 1}</td><td>${r.strand}</td><td>${r.position}</td><td>${r.position + 1}</td>
+    <td class="ctx"><span class="l">${r.left ? '…' + r.left : ''}</span><span class="m" style="background:${PALETTE[r.color]}">${r.match}</span><span class="r">${r.right}${r.right ? '…' : ''}</span></td></tr>`).join('')
+    : '<tr><td colspan="5" class="pos">No occurrences found.</td></tr>';
+  const total = data.matches.length + rev.length;
+  $('ctxNote').textContent = (total > rows.length ? `Showing the first ${rows.length} of ${fmt(total)} matches. ` : '')
+    + 'Reverse-strand rows show the text as it appears on the forward strand (the reverse complement of your motif).';
+
+  const has = data.steps && data.steps.length;
+  $('vizSingleCard').hidden = !has;
+  if (has) vizS.load({
+    tracks: [{ length: m, steps: data.steps, patternHash: data.patternHash, label: pattern, truncated: data.stepsTruncated }],
+    sequence: seq, kind: k, colorOf: () => 0,
+  });
+}
+
+/* ================= compare vs naive ================= */
+async function runCompare() {
+  const seq = await syncSequence();
+  const pattern = $('pattern').value.trim().toUpperCase();
+  if (!pattern) throw new Error('Enter a pattern to search for.');
+  const d = await api('/compare', { sequence: seq, pattern, alphabet: kind() });
+  const rk = d.rabinKarp, nv = d.naive;
+  $('compareCard').hidden = false;
+  $('compareBody').innerHTML = `
+    <tr><td>Execution time</td><td class="win">${rk.timeMs} ms</td><td>${nv.timeMs} ms</td></tr>
+    <tr><td>Character comparisons</td><td class="win">${fmt(rk.charComparisons)}</td><td>${fmt(nv.charComparisons)}</td></tr>
+    <tr><td>Hash comparisons</td><td class="win">${fmt(rk.hashComparisons)}</td><td>—</td></tr>
+    <tr><td>Spurious collisions</td><td>${rk.collisions}</td><td>—</td></tr>
+    <tr><td>Matches found</td><td>${rk.matches.length}</td><td>${nv.matches.length}</td></tr>`;
+  let note = `Outputs agree: ${d.matchesAgree ? 'yes — correctness verified against the naive baseline' : 'NO — outputs differ, investigate'}`;
+  if (d.speedup) note += ` · Rabin–Karp speedup: ${d.speedup}×`;
+  if (d.speedup && d.speedup < 1) note += '. On short or random input the naive matcher usually fails after 1–2 characters, so both are close to O(n) in practice. Rabin–Karp\'s edge appears on repetitive data (try "Worst-case demo") and in multi-pattern search.';
+  $('compareNote').textContent = note;
+}
+
+async function worstCaseDemo() {
+  const m = 150, n = 30000, pat = 'A'.repeat(m - 1) + 'T';
+  $('alphabet').value = 'dna'; renderPresets();
+  $('bothStrands').disabled = false; $('strandLabel').classList.remove('disabled');
+  $('rawInput').value = 'A'.repeat(n - m) + pat;
+  $('pattern').value = pat;
+  toast('Loaded a 30,000-base poly-A repeat with a near-matching 150-base pattern — the naive worst case.', 'info');
+  await runCompare();
+}
+
+/* ================= multi pattern ================= */
+async function runMulti() {
+  const seq = await syncSequence();
+  const list = [...new Set($('patterns').value.split(',').map((p) => p.trim().toUpperCase()).filter(Boolean))];
+  if (!list.length) throw new Error('Enter at least one pattern.');
+  const k = kind();
+  const data = await api('/search-multi', { sequence: seq, patterns: list, alphabet: k, recordSteps: true });
+  state.multi = { data, sequence: seq, kind: k };
+  renderMulti();
+}
+
+function renderMulti() {
+  const { data, sequence: seq, kind: k } = state.multi;
+  $('multiResults').hidden = false;
+  const total = data.results.reduce((a, r) => a + r.count, 0);
+  $('multiStats').innerHTML = stat(data.patternCount, 'Patterns searched') + stat(fmt(total), 'Total matches')
+    + stat(data.collisions, 'Spurious collisions') + stat(fmt(data.hashComparisons), 'Hash comparisons')
+    + stat(data.timeMs + ' ms', 'Total time');
+  $('multiBody').innerHTML = data.results.map((r, i) => `
+    <tr><td><span class="dot" style="background:${PALETTE[i % 5]}"></span><b class="win">${esc(r.pattern)}</b></td>
+    <td>${r.count}</td><td class="pos">${fmtPositions(r.positions)}</td></tr>`).join('');
+
+  const lanes = data.results.map((r, i) => ({ label: r.pattern, color: i % 5, positions: r.positions, len: r.pattern.length }));
+  drawTrack($('multiTrack'), seq.length, lanes);
+  renderSeqView($('multiSeq'), seq, lanes);
+
+  const colorIdx = {}; data.results.forEach((r, i) => { colorIdx[r.pattern] = i; });
+  vizM.load({
+    tracks: (data.tracks || []).map((t) => ({ length: t.length, steps: t.steps, label: t.patterns.join(', '), truncated: t.stepsTruncated })),
+    sequence: seq, kind: k, colorOf: (p) => colorIdx[p] || 0,
+  });
+}
+
+/* ================= CSV export ================= */
+function exportCsv(which) {
+  const st = state[which];
+  if (!st) return;
+  const seq = st.sequence, ctx = (p, len) => [seq.slice(Math.max(0, p - 12), p), seq.slice(p, p + len), seq.slice(p + len, p + len + 12)];
+  const rows = [];
+  if (which === 'single') {
+    const add = (arr, strand, len) => arr.forEach((p) => rows.push([strand, p, p + 1, len, ...ctx(p, len)]));
+    add(st.data.matches, '+', st.pattern.length);
+    add(st.data.reverseMatches || [], '-', st.pattern.length);
+    rows.sort((a, b) => a[1] - b[1]);
+    download('matches.csv', ['strand,start_0based,start_1based,length,sequence,left_context,right_context'].concat(rows.map((r) => r.join(','))).join('\n'));
+  } else {
+    st.data.results.forEach((r) => r.positions.forEach((p) => rows.push([r.pattern, p, p + 1, r.pattern.length, ...ctx(p, r.pattern.length)])));
+    download('matches.csv', ['pattern,start_0based,start_1based,length,sequence,left_context,right_context'].concat(rows.map((r) => r.join(','))).join('\n'));
+  }
+}
+
+/* ================= wiring ================= */
+$('btnSearch').addEventListener('click', () => busy($('btnSearch'), runSingle));
+$('btnCompare').addEventListener('click', () => busy($('btnCompare'), runCompare));
+$('btnWorst').addEventListener('click', () => busy($('btnWorst'), worstCaseDemo));
+$('btnMulti').addEventListener('click', () => busy($('btnMulti'), runMulti));
+$('exportSingle').addEventListener('click', () => exportCsv('single'));
+$('exportMulti').addEventListener('click', () => exportCsv('multi'));
+$('pattern').addEventListener('keydown', (e) => { if (e.key === 'Enter') busy($('btnSearch'), runSingle); });
+$('patterns').addEventListener('keydown', (e) => { if (e.key === 'Enter') busy($('btnMulti'), runMulti); });
+
+renderPresets();
+syncSequence().catch(() => {});
+</script>
+</body>
+</html>
