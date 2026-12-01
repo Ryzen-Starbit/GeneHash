@@ -1,6 +1,6 @@
 # 🧬 GeneHash - DNA & Protein Pattern Search with Rabin–Karp
 
-We had to implement a string-matching algorithm for our DAA project, and I didn't want it to be another console program that prints `found at [0, 9, 17]` and stops. So we built GeneHash around real biology instead. You can pull a genome straight from NCBI, search it for motifs like TATA boxes or restriction sites on both DNA strands, and watch the Rabin–Karp rolling hash slide across the sequence window by window, with every hash hit, collision and verification visible.
+We had to implement a string-matching algorithm for our DAA project and I didn't want it to be another console program that prints `found at [0, 9, 17]` and stops. So we built GeneHash around real biology instead. You can pull a genome straight from NCBI, search it for motifs like TATA boxes or restriction sites on both DNA strands and watch the Rabin–Karp rolling hash slide across the sequence window by window, with every hash hit, collision and verification visible.
 
 **🔗 Live demo:** https://genehash.onrender.com
 > Hosted on Render's free tier. The first load after a period of inactivity can take about a minute while the server wakes up.
@@ -19,7 +19,7 @@ Most string-matching projects stop at "the algorithm returns the right indices" 
 - **Biology is ignored.** DNA is double-stranded, so a motif can sit on the opposite strand as its reverse complement. Searching only one strand misses half the answer.
 - **"It's faster" is just asserted.** There's no side-by-side measurement against the naive method on the same input.
 
-GeneHash addresses each of these. It has a step-by-step visualizer, collision counting, NCBI and FASTA import, both-strand search, and a built-in benchmark against naive matching.
+GeneHash addresses each of these. It has a step-by-step visualizer, collision counting, NCBI and FASTA import, both-strand search and a built-in benchmark against naive matching.
 
 ---
 
@@ -31,7 +31,7 @@ You can paste raw sequence or FASTA, upload a `.fasta` file, generate a random s
 ![Fetching a genome from NCBI](Screenshots/home-ncbi-fetch.jpg)
 
 ### Single-pattern search
-Type a motif or pick a common one: EcoRI, BamHI, HindIII, TATA box, start codon or telomere repeat. Results show forward and reverse matches, spurious collisions, hash comparisons, character verifications and execution time. A **match track** shows where each hit falls along the sequence, and a **match context** table shows the flanking bases around every hit. Results can be exported as CSV.
+Type a motif or pick a common one: EcoRI, BamHI, HindIII, TATA box, start codon or telomere repeat. Results show forward and reverse matches, spurious collisions, hash comparisons, character verifications and execution time. A **match track** shows where each hit falls along the sequence and a **match context** table shows the flanking bases around every hit. Results can be exported as CSV.
 
 ![Search results, match track and context](Screenshots/search-results.jpg)
 
@@ -49,12 +49,12 @@ This is the part I spent the most time on. You can step through (or auto-play) t
 ![Rolling hash visualizer](Screenshots/rolling-hash-visualizer.jpg)
 
 ### Multi-pattern search
-You can search several motifs in a single pass. Patterns are grouped by length and their hashes are stored in a lookup table, so each window is checked against all of them at once. Each motif gets its own lane on the match track, and the visualizer has a tab per pattern length.
+You can search several motifs in a single pass. Patterns are grouped by length and their hashes are stored in a lookup table, so each window is checked against all of them at once. Each motif gets its own lane on the match track and the visualizer has a tab per pattern length.
 
 ![Multi-pattern search](Screenshots/multi-pattern.jpg)
 
 ### Protein search
-The same engine works on the 20-letter amino-acid alphabet: switching to protein changes the base from `d = 4` to `d = 20`. Presets cover common protein tags (His-tag, FLAG, HA, Myc, Strep-tag II), and accessions are fetched from NCBI's protein database.
+The same engine works on the 20-letter amino-acid alphabet: switching to protein changes the base from `d = 4` to `d = 20`. Presets cover common protein tags (His-tag, FLAG, HA, Myc, Strep-tag II) and accessions are fetched from NCBI's protein database.
 
 ![Protein motif search - His-tag](Screenshots/protein-search.jpg)
 
@@ -66,7 +66,7 @@ The app runs both algorithms on the same input and compares:
 - spurious collisions
 - matches found
 
-It also checks that both algorithms return identical matches. On short random input, naive search is often just as fast, because mismatches end each comparison after a character or two, and the app says so honestly. The **Worst-case demo** loads a highly repetitive sequence (poly-A with an `A…AT` pattern), where naive search degrades toward O(n·m) while Rabin–Karp stays close to linear.
+It also checks that both algorithms return identical matches. On short random input, naive search is often just as fast, because mismatches end each comparison after a character or two and the app says so honestly. The **Worst-case demo** loads a highly repetitive sequence (poly-A with an `A…AT` pattern), where naive search degrades toward O(n·m) while Rabin–Karp stays close to linear.
 
 ![Rabin–Karp vs Naive comparison](Screenshots/rabin-karp-vs-naive.jpg)
 
@@ -184,10 +184,10 @@ A `render.yaml` and a `Procfile` are included. Every push to `main` redeploys au
 ## How to use it
 
 1. Click the **SARS-CoV-2** preset and press **Fetch** to load the ~29.9k-base genome from NCBI.
-2. Pick **TATA box** from the common motifs, keep *reverse strand* checked, and hit **Run Rabin–Karp**.
+2. Pick **TATA box** from the common motifs, keep *reverse strand* checked and hit **Run Rabin–Karp**.
 3. Look at the match track and context table for hits on both strands.
 4. Switch to a short sequence (try `GATTACACAGATTACAGGATTACAAATTGCAGGTACCGATTACATTGCA` with `GATTACA`) and press **Play** in the rolling hash visualizer.
-5. Click **Compare vs Naive**, then **Worst-case demo**, and see how the gap between the two algorithms changes.
+5. Click **Compare vs Naive**, then **Worst-case demo** and see how the gap between the two algorithms changes.
 6. Open the **Multi-Pattern** tab and search `GATTACA`, `TTGCA` and `ACGT` together.
 7. Switch the alphabet to **Protein** and search for a His-tag (`HHHHHH`).
 
@@ -229,18 +229,7 @@ GeneHash/
 - **Pure Python.** It works comfortably on viral and phage genomes, but chromosome-scale sequences would need indexing or a compiled or GPU implementation.
 - **The visualizer records the first 1,500 steps.** Search results still cover the whole sequence; only the step-by-step replay is capped.
 - **Only the first record of a multi-record FASTA is used.**
-- **Comparison is only against naive search.** Adding KMP, Boyer–Moore and Aho–Corasick, and eventually comparing against BLAST-class tools, would make the benchmark much more meaningful.
-
----
-
-## 👥 Team
-
-Built as a Design & Analysis of Algorithms PBL project at Bharati Vidyapeeth (Deemed to be University) College of Engineering, Pune, under the guidance of **Prof. Shilpa Bhosale**.
-
-- Shrreya Singh
-- Shruti Thakur
-- Ankit Yadav
-- Shreyansh Tripathi
+- **Comparison is only against naive search.** Adding KMP, Boyer–Moore and Aho–Corasick and eventually comparing against BLAST-class tools, would make the benchmark much more meaningful.
 
 ---
 
