@@ -9,6 +9,7 @@ from algorithm.bio_utils import (
 )
 import os
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # 5 MB request cap
 CORS(app)
 @app.route("/")
 def index():
@@ -91,7 +92,7 @@ def compare():
 @app.route("/api/sample", methods=["POST"])
 def sample():
     data = request.get_json(force=True) or {}
-    n = int(data.get("length", 300))
+    n = max(1, min(int(data.get("length", 300)), 1_000_000))
     kind = data.get("alphabet", "dna")
     mode = data.get("mode", "random")
     return jsonify({"sequence": generate_sequence(n, kind, mode)})
@@ -127,4 +128,5 @@ def fetch():
     return _parsed_response(raw, kind)
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port, debug=os.environ.get("FLASK_DEBUG") == "1")
